@@ -1,4 +1,13 @@
 
+. Setting up Kubectl and AWS CLI
+. Provisioning EKS Control Plane
+. Provisioning worker nodes
+. Building Launchpod docker container
+. Deploying Kafka
+. Deploying Cassandra
+. Deploying Launchpod as Spark Batch
+. Deploying Launchpod as Spark Streaming
+. 
 
 To set up the application, you must have an AWS account set up to run it within the cloud. Clusters must be set up to match the configurations defined in the "Pipeline" section for Kafka, Spark and Cassandra. The guide used within the [pegasus](https://github.com/InsightDataScience/pegasus) documentation can be used to configure AWS onto your created clusters.
 
