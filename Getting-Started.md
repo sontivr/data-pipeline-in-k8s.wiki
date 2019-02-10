@@ -69,6 +69,14 @@ docker push sontivr/launchpod:latest
 # stop the container
 docker stop container_id
 ```
+### 5. Building docker container for Kafka producer
+Perform the following steps to build the container for Kafka producer
+```
+cd kafka # in your cloned repo
+docker build -t kafka-producer:latest . 
+docker tag kafka-producer:latest sontivr/kafka-producer:latest
+docker push sontivr/kafka-producer:latest
+```
 
 
 
