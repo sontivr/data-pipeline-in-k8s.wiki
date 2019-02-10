@@ -1,12 +1,45 @@
+It's assumed that you have an AWS account prior to get started on this project. Please be aware that you would incur charges for EKS Control Plane and the EC2 instances for worker nodes as the setup uses multiple instances of type m4.xlarge. The following list summarizes the main activities involved in completing the project and will be explained in detail below.
 
-1. Setting up Kubectl and AWS CLI
-2. Provisioning EKS Control Plane
-3. Provisioning worker nodes
-4. Building Launchpod docker container
-5. Deploying Kafka
-6. Deploying Cassandra
-7. Deploying Launchpod as Spark Batch
-8. Deploying Launchpod as Spark Streaming
+
+1. Provisioning EKS Control Plane and worker nodes
+2. Building Scala application 
+3. Building docker container for Spark 
+4. Building docker container for launchpod
+5. Building docker container for Kafka producer
+6. Deploying Kafka
+7. Deploying Cassandra
+8. Deploying launchpod as Spark Batch
+9. Deploying launchpod as Spark Streaming
+10. Demo Time
+
+
+### 1. Provisioning EKS Control Plane and worker nodes
+Follow [Getting started with Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/getting-started.html) to complete the setup for EKS cluster with worker nodes. Refer to deployment folder for the CloudFormation stacks I used to setup the cluster.
+### 2. Building Spark application
+Clone this repo on your machine and install sbt if you don't have it already. Perform the following steps to build the jars for spark streaming and spark batch
+1. cd to spark/streaming_counts and run the following commands to build the jar for Spark Streaming
+```
+sbt package
+sbt assembly
+```
+2. cd to spark/batch_averages and run the following command to build the jar for Spark batch
+```
+sbt package
+```
+
+### 3. Building docker container for Spark
+It's assumed that you have docker, Kubectl, and AWS CLI installed on your client (development machine) already. You also need to have an account with docker registry or some other container registry. Download spark-2.4.0-bin-hadoop2.7.tgz(https://www.apache.org/dyn/closer.lua/spark/spark-2.4.0/spark-2.4.0-bin-hadoop2.7.tgz) and unpack it on your machine in some folder outside your cloned repo and perform the following steps:
+
+1. cd to spark-2.4.0-bin-hadoop2.7
+2. replace kubernetes/dockerfiles/spark/Dockerfile with deployment/spark/Dockerfile
+3. mkdir --p apps/scripts
+4. copy the following from step 2 to apps/scripts
+spark/streaming_counts/target/scala-2.11/site_data-assembly-1.0.jar 
+spark/batch_averages/target/scala-2.11/site_batch_2.11-1.0.jar 
+5. run the following commands to build the docker image and push it to the registry. You should use your own account id with the container registry in place of sontivr
+docker build -t kubernetes/dockerfiles/spark/Dockerfile .
+docker tag  spark-2.4.0-bin-hadoop2.7:latest sontivr/spark-2.4.0-bin-hadoop2.7:latest
+docker push sontivr/spark-2.4.0-bin-hadoop2.7:latest
 
 
 To set up the application, you must have an AWS account set up to run it within the cloud. Clusters must be set up to match the configurations defined in the "Pipeline" section for Kafka, Spark and Cassandra. The guide used within the [pegasus](https://github.com/InsightDataScience/pegasus) documentation can be used to configure AWS onto your created clusters.
