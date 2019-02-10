@@ -1,4 +1,4 @@
-# Getting Started
+
 
 To set up the application, you must have an AWS account set up to run it within the cloud. Clusters must be set up to match the configurations defined in the "Pipeline" section for Kafka, Spark and Cassandra. The guide used within the [pegasus](https://github.com/InsightDataScience/pegasus) documentation can be used to configure AWS onto your created clusters.
 
