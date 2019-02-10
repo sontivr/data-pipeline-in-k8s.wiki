@@ -36,10 +36,42 @@ It's assumed that you have docker, Kubectl, and AWS CLI installed on your client
 4. copy the following from step 2 to apps/scripts
 spark/streaming_counts/target/scala-2.11/site_data-assembly-1.0.jar 
 spark/batch_averages/target/scala-2.11/site_batch_2.11-1.0.jar 
-5. run the following commands to build the docker image and push it to the registry. You should use your own account id with the container registry in place of sontivr
+5. copy deployment/spark/spark-defaults.conf to conf/
+6. run the following commands to build the docker image and push it to the registry. You should use your own account id with the container registry in place of sontivr
+```
 docker build -t kubernetes/dockerfiles/spark/Dockerfile .
 docker tag  spark-2.4.0-bin-hadoop2.7:latest sontivr/spark-2.4.0-bin-hadoop2.7:latest
 docker push sontivr/spark-2.4.0-bin-hadoop2.7:latest
+```
+### 4. Building docker container for launchpod
+In this step, we will be creating another container with additional components on top of the container we built in step 5 above. We will be using this container as a launch pod to trigger spark clusters in client mode. Perform the following steps the to build launchpod container. After the first command, you should get dropped to the container shell in /root folder. We will update the running container and commit the changes and save it as launchpod container.
+```
+docker run -it sontivr/spark-2.4.0-bin-hadoop2.7:latest bash
+# install airflow
+pip install airflow[hive]
+mkdir /root/airflow/dags
+
+# run the following commands from another session outside the container
+docker ps # to get the container id
+docker cp scripts/start_streaming_job.sh container_id:/opt/spark/apps/scripts/
+docker cp scripts/start_spark_shell.sh container_id:/opt/spark/apps/scripts/
+docker cp scripts/average_page.sh container_id:/opt/spark/apps/scripts/
+docker cp scripts/spark_streaming container_id:/root
+docker cp scripts/spark_batch container_id:/root
+docker cp scripts/spark_shell container_id:/root
+docker cp airflow/airflow_spark_dag.py container_id:/root/airflow/dags
+
+# commit the changes made to the container and push the new container to the registry
+docker commit container_id launchpod:latest
+docker tag launchpod:latest sontivr/launchpod:latest
+docker push sontivr/launchpod:latest
+
+# stop the container
+docker stop container_id
+```
+
+
+
 
 
 To set up the application, you must have an AWS account set up to run it within the cloud. Clusters must be set up to match the configurations defined in the "Pipeline" section for Kafka, Spark and Cassandra. The guide used within the [pegasus](https://github.com/InsightDataScience/pegasus) documentation can be used to configure AWS onto your created clusters.
