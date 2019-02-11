@@ -8,9 +8,8 @@ It's assumed that you have an AWS account prior to get started on this project. 
 5. Building docker container for Kafka producer
 6. Deploying Kafka
 7. Deploying Cassandra
-8. Deploying launchpod as Spark Batch
-9. Deploying launchpod as Spark Streaming
-10. Demo Time
+8. Setup service accounts for Spark
+9. Demo Time
 
 
 ### 1. Provisioning EKS Control Plane and worker nodes
@@ -77,4 +76,30 @@ docker build -t kafka-producer:latest .
 docker tag kafka-producer:latest sontivr/kafka-producer:latest
 docker push sontivr/kafka-producer:latest
 ```
+### 6. Deploying Kafka
+Follow the instructions from [here](https://docs.confluent.io/current/installation/installing_cp/cp-helm-charts/docs/index.html) to deploy Kafka using helm charts from [github](https://github.com/confluentinc/cp-helm-charts) and run the following command to create site_log topic once Kafka is deployed.
+```
+kafka-topics --create --topic site_log --zookeeper my-confluent-oss-cp-zookeeper:2181 --replication-factor 1 --partitions 6
+```
+### 7. Deploying Cassandra
+Execute the following commands to deploy Cassandra and to create tables. Refer to [Deploying Cassandra with Stateful sets](https://kubernetes.io/docs/tutorials/stateful-application/cassandra/) for more details.
+```
+# from your cloned repo
+kubectl create -f deployment/cassandra/cassandra-service.yaml  
+kubectl create -f deployment/cassandra/cassandra-statefulset.yaml
 
+# Create tables
+cqlsh -f cassandra/cassandra_schema.cql 
+```
+### 8. Setup service accounts for Spark
+Execute the following commands to create service accounts for launchpod and Spark driver
+```
+# for launchpod
+kubectl create serviceaccount spark-sa 
+kubectl create rolebinding spark-sa-rb --clusterrole=admin --serviceaccount=default:spark-sa 
+
+# for Spark driver
+kubectl create serviceaccount spark-sa-dr -n spark1
+kubectl create rolebinding spark-sa-dr-rb --clusterrole=edit --serviceaccount=default:spark-sa-dr 
+```
+### 9. Demo Time
