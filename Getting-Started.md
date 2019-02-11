@@ -36,7 +36,7 @@ It's assumed that you have docker, Kubectl, and AWS CLI installed on your client
 4. copy the following from step 2 to apps/scripts
 spark/streaming_counts/target/scala-2.11/site_data-assembly-1.0.jar 
 spark/batch_averages/target/scala-2.11/site_batch_2.11-1.0.jar 
-5. copy deployment/spark/spark-defaults.conf to conf/
+5. copy spark/spark-defaults.conf to conf/
 6. run the following commands to build the docker image and push it to the registry. You should use your own account id with the container registry in place of sontivr
 ```
 docker build -t kubernetes/dockerfiles/spark/Dockerfile .
