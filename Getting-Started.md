@@ -103,3 +103,23 @@ kubectl create serviceaccount spark-sa-dr -n spark1
 kubectl create rolebinding spark-sa-dr-rb --clusterrole=edit --serviceaccount=default:spark-sa-dr 
 ```
 ### 9. Demo Time
+The recorded live demo is available [here](https://youtu.be/Mec7F5CQqa8). 
+```
+# run the following command in a shell to start ingesting weblog messages to site_log kafka topic
+kubectl run kafka-producer -it  --image=sontivr/kafka-producer:latest  -- python ./producer.py my-confluent-oss-cp-kafka 
+
+# Issue the following command in a separate window to start Spark batch
+kubectl run spark-batch -it --rm=true --image=sontivr/launchpod --serviceaccount='spark-sa' --env="CASSANDRA_HOST=192.168.179.173" --env="EXECUTOR_COUNT=6" -- /root/spark_batch
+
+# Issue the following command in a separate window to get access to Airflow gui from your machine.  
+# Then unpause sparkBatchMinute job from localhost:8081. Use your pod name on the command.
+kubectl port-forward spark-batch-b5fbcbd5-glvj9 8081:8081
+
+# Issue the following command from a separate window to start Spark Streaming
+kubectl run spark-stream -it --rm=true --image=sontivr/launchpod --serviceaccount='spark-sa' --env="CASSANDRA_HOST=192.168.179.173" --env="EXECUTOR_COUNT=6" -- /root/spark_streaming
+
+# Issue the following command in a separate window to get access to Spark Streaming gui from your machine
+kubectl port-forward spark-stream-b5fbcbd5-glvj9 4000:4000
+
+In a couple of minutes, you should be able to see site_log.raw_data and site_log.page_averages tables in cassandra getting populated. You can also watch the activity on Spark Streaming GUI.
+```
