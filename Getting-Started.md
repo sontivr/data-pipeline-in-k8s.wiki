@@ -77,8 +77,12 @@ docker tag kafka-producer:latest sontivr/kafka-producer:latest
 docker push sontivr/kafka-producer:latest
 ```
 ### 6. Deploying Kafka
-Follow the instructions from [here](https://docs.confluent.io/current/installation/installing_cp/cp-helm-charts/docs/index.html) to deploy Kafka using helm charts from [github](https://github.com/confluentinc/cp-helm-charts) and run the following command to create site_log topic once Kafka is deployed.
+As of this writing, following the instructions from [here](https://docs.confluent.io/current/installation/installing_cp/cp-helm-charts/docs/index.html) to deploy Kafka using helm charts from [github](https://github.com/confluentinc/cp-helm-charts) doesn't not work because of some [issue](https://github.com/confluentinc/cp-helm-charts/issues/205) with zookeeper configuration. The instructions below to and run the following command to create site_log topic once Kafka is deployed.
 ```
+git clone https://github.com/confluentinc/cp-helm-charts
+cp deployment/kafka/values.yaml cp-helm-charts
+cp deployment/kafka/statefulset.yaml cp-helm-charts/charts/cp-zookeeper/templates/statefulset.yaml
+helm install cp-helm-charts --name my-confluent-oss -f ./cp-helm-charts/values.yaml
 kafka-topics --create --topic site_log --zookeeper my-confluent-oss-cp-zookeeper:2181 --replication-factor 1 --partitions 6
 ```
 ### 7. Deploying Cassandra
